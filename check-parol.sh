@@ -1,31 +1,37 @@
 #!/usr/bin/env bash
-# Проверка parol.html по трём предикатам из zadanie-4.md (1-3)
-# и трём предикатам из zadanie-5.md (4-6).
+# Проверка parol.html по предикатам из zadanie-4.md (4.1-4.3),
+# zadanie-5.md (5.1-5.3) и zadanie-7.md (7.1).
 #
 #     ./check-parol.sh
+#
+# Перед первым запуском один раз: npm install (ставит jsdom для проверки 7.1).
 #
 # На каждый предикат - одна строка: ДА или НЕТ и причина.
 # Последняя строка - ЗЕЛЁНОЕ или КРАСНОЕ. Код завершения 0 только при ЗЕЛЁНОМ.
 #
-# ЧЕГО ЭТА ПРОВЕРКА НЕ ВИДИТ. Она читает parol.html как текст и ищет теги с
-# нужными id. Поэтому она НЕ знает:
-#   - работает ли кнопка: JavaScript не запускается, никто ничего не нажимает;
-#   - появляется ли пароль, какой он длины и надёжный ли он;
+# Проверки 4.x и 5.x читают parol.html как текст и ищут теги с нужными id.
+# Проверка 7.1 открывает страницу в jsdom (браузер без экрана внутри node),
+# запускает её JavaScript, нажимает «Сгенерировать» и смотрит, появился ли пароль.
+#
+# ЧЕГО ЭТА ПРОВЕРКА НЕ ВИДИТ:
+#   - какой длины пароль и надёжный ли он;
 #   - копирует ли кнопка «Копировать» на самом деле и пишется ли «Скопировано»;
 #   - двигается ли ползунок, меняется ли число в id="length-value" и
 #     становится ли пароль той длины, что выбрана на ползунке;
-#   - видны ли элементы на экране (их могут спрятать через CSS или hidden);
-#   - не стоит ли тег внутри HTML-комментария <!-- ... --> - тогда в браузере
-#     его нет, а проверка скажет ДА;
+#   - видны ли элементы на экране: jsdom страницу не рисует, поэтому кнопку
+#     или пароль, спрятанные через CSS или hidden, он не заметит;
+#   - проверки 4.x и 5.x не видят, что тег стоит внутри HTML-комментария
+#     <!-- ... --> - тогда в браузере его нет, а проверка скажет ДА;
 #   - не повторяется ли один id дважды;
-#   - тег, разорванный на несколько строк (<button\n id="generate">), она не
-#     найдёт и скажет НЕТ, хотя кнопка есть.
+#   - тег, разорванный на несколько строк (<button\n id="generate">), проверки
+#     4.x и 5.x не найдут и скажут НЕТ, хотя кнопка есть.
 # Это смотрят глазами в браузере: нажать, увидеть пароль, нажать «Копировать»,
 # вставить куда-нибудь.
 
 set -uo pipefail
 
 PAGE=parol.html
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 FAIL=0
 
 ok()  { echo "ДА  - $1"; }
@@ -52,70 +58,89 @@ tag_has_attr() {
 }
 
 if [ ! -f "$PAGE" ]; then
-  bad "1. кнопка id=\"generate\": файла $PAGE нет"
-  bad "2. элемент id=\"password\": файла $PAGE нет"
-  bad "3. кнопка id=\"copy\" и элемент id=\"copied\": файла $PAGE нет"
-  bad "4. ползунок id=\"length\": файла $PAGE нет"
-  bad "5. элемент id=\"length-value\": файла $PAGE нет"
-  bad "6. у ползунка min=\"8\" и max=\"32\": файла $PAGE нет"
+  echo "Задание 4"
+  bad "4.1 кнопка id=\"generate\": файла $PAGE нет"
+  bad "4.2 элемент id=\"password\": файла $PAGE нет"
+  bad "4.3 кнопка id=\"copy\" и элемент id=\"copied\": файла $PAGE нет"
+  echo "Задание 5"
+  bad "5.1 ползунок id=\"length\": файла $PAGE нет"
+  bad "5.2 элемент id=\"length-value\": файла $PAGE нет"
+  bad "5.3 у ползунка min=\"8\" и max=\"32\": файла $PAGE нет"
+  echo "Задание 7"
+  bad "7.1 кнопка «Сгенерировать» работает: файла $PAGE нет"
 else
-  # 1. Есть кнопка с id="generate"
+  echo "Задание 4"
+
+  # 4.1 Есть кнопка с id="generate"
   if has_tag button generate; then
-    ok "1. кнопка id=\"generate\": найден тег <button id=\"generate\">"
+    ok "4.1 кнопка id=\"generate\": найден тег <button id=\"generate\">"
   elif has_id generate; then
-    bad "1. кнопка id=\"generate\": id есть, но стоит не на <button>"
+    bad "4.1 кнопка id=\"generate\": id есть, но стоит не на <button>"
   else
-    bad "1. кнопка id=\"generate\": в $PAGE нет тега с таким id"
+    bad "4.1 кнопка id=\"generate\": в $PAGE нет тега с таким id"
   fi
 
-  # 2. Есть элемент для пароля с id="password"
+  # 4.2 Есть элемент для пароля с id="password"
   if has_id password; then
-    ok "2. элемент id=\"password\": найден тег с id=\"password\""
+    ok "4.2 элемент id=\"password\": найден тег с id=\"password\""
   else
-    bad "2. элемент id=\"password\": в $PAGE нет тега с таким id"
+    bad "4.2 элемент id=\"password\": в $PAGE нет тега с таким id"
   fi
 
-  # 3. Есть кнопка с id="copy" и элемент подтверждения с id="copied"
+  # 4.3 Есть кнопка с id="copy" и элемент подтверждения с id="copied"
   if has_tag button copy && has_id copied; then
-    ok "3. кнопка id=\"copy\" и элемент id=\"copied\": оба найдены"
+    ok "4.3 кнопка id=\"copy\" и элемент id=\"copied\": оба найдены"
   elif ! has_tag button copy && ! has_id copied; then
-    bad "3. кнопка id=\"copy\" и элемент id=\"copied\": нет ни кнопки, ни элемента"
+    bad "4.3 кнопка id=\"copy\" и элемент id=\"copied\": нет ни кнопки, ни элемента"
   elif ! has_tag button copy; then
-    bad "3. кнопка id=\"copy\" и элемент id=\"copied\": нет тега <button id=\"copy\">"
+    bad "4.3 кнопка id=\"copy\" и элемент id=\"copied\": нет тега <button id=\"copy\">"
   else
-    bad "3. кнопка id=\"copy\" и элемент id=\"copied\": нет тега с id=\"copied\""
+    bad "4.3 кнопка id=\"copy\" и элемент id=\"copied\": нет тега с id=\"copied\""
   fi
 
-  # 4. Есть ползунок с id="length" (тег <input type="range">)
+  echo "Задание 5"
+
+  # 5.1 Есть ползунок с id="length" (тег <input type="range">)
   SLIDER=$(get_tag input length)
   if [ -n "$SLIDER" ] && tag_has_attr "$SLIDER" type range; then
-    ok "4. ползунок id=\"length\": найден тег <input type=\"range\" id=\"length\">"
+    ok "5.1 ползунок id=\"length\": найден тег <input type=\"range\" id=\"length\">"
   elif [ -n "$SLIDER" ]; then
-    bad "4. ползунок id=\"length\": <input id=\"length\"> есть, но без type=\"range\""
+    bad "5.1 ползунок id=\"length\": <input id=\"length\"> есть, но без type=\"range\""
   elif has_id length; then
-    bad "4. ползунок id=\"length\": id есть, но стоит не на <input>"
+    bad "5.1 ползунок id=\"length\": id есть, но стоит не на <input>"
   else
-    bad "4. ползунок id=\"length\": в $PAGE нет тега с таким id"
+    bad "5.1 ползунок id=\"length\": в $PAGE нет тега с таким id"
   fi
 
-  # 5. Есть элемент с id="length-value" для выбранной длины
+  # 5.2 Есть элемент с id="length-value" для выбранной длины
   if has_id length-value; then
-    ok "5. элемент id=\"length-value\": найден тег с id=\"length-value\""
+    ok "5.2 элемент id=\"length-value\": найден тег с id=\"length-value\""
   else
-    bad "5. элемент id=\"length-value\": в $PAGE нет тега с таким id"
+    bad "5.2 элемент id=\"length-value\": в $PAGE нет тега с таким id"
   fi
 
-  # 6. У ползунка id="length" есть min="8" и max="32"
+  # 5.3 У ползунка id="length" есть min="8" и max="32"
   if [ -z "$SLIDER" ]; then
-    bad "6. у ползунка min=\"8\" и max=\"32\": нет тега <input id=\"length\">"
+    bad "5.3 у ползунка min=\"8\" и max=\"32\": нет тега <input id=\"length\">"
   elif tag_has_attr "$SLIDER" min 8 && tag_has_attr "$SLIDER" max 32; then
-    ok "6. у ползунка min=\"8\" и max=\"32\": оба атрибута найдены"
+    ok "5.3 у ползунка min=\"8\" и max=\"32\": оба атрибута найдены"
   elif ! tag_has_attr "$SLIDER" min 8 && ! tag_has_attr "$SLIDER" max 32; then
-    bad "6. у ползунка min=\"8\" и max=\"32\": нет ни min=\"8\", ни max=\"32\""
+    bad "5.3 у ползунка min=\"8\" и max=\"32\": нет ни min=\"8\", ни max=\"32\""
   elif ! tag_has_attr "$SLIDER" min 8; then
-    bad "6. у ползунка min=\"8\" и max=\"32\": нет min=\"8\""
+    bad "5.3 у ползунка min=\"8\" и max=\"32\": нет min=\"8\""
   else
-    bad "6. у ползунка min=\"8\" и max=\"32\": нет max=\"32\""
+    bad "5.3 у ползунка min=\"8\" и max=\"32\": нет max=\"32\""
+  fi
+
+  echo "Задание 7"
+
+  # 7.1 После нажатия «Сгенерировать» в id="password" появляется пароль
+  if ! command -v node >/dev/null; then
+    bad "7.1 кнопка «Сгенерировать» работает: не найден node"
+  elif WHY=$(node "$SCRIPT_DIR/check-generate.js" "$PAGE"); then
+    ok "7.1 кнопка «Сгенерировать» работает: $WHY"
+  else
+    bad "7.1 кнопка «Сгенерировать» работает: $WHY"
   fi
 fi
 
