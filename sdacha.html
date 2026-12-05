@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сдача работы</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #1d1d1f;
+      background: #f4f4f6;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    .slide {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Когда JavaScript работает, виден только один слайд. */
+    .js .slide { display: none; }
+    .js .slide.active { display: block; }
+
+    .num {
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: #6e6e73;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+      line-height: 1.25;
+    }
+    h1 { font-size: 26px; }
+    h2 { font-size: 22px; }
+
+    a {
+      color: #0a58ca;
+      overflow-wrap: anywhere;
+    }
+
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .muted { color: #6e6e73; }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #1d1d1f;
+      color: #f4f4f6;
+      border-radius: 8px;
+      font-size: 15px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .red { color: #ff6b6b; font-weight: bold; }
+
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: none;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #fff;
+      border-top: 1px solid #ddd;
+    }
+    .js nav { display: flex; }
+
+    nav button {
+      flex: 1;
+      max-width: 200px;
+      padding: 14px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #0a58ca;
+      color: #fff;
+    }
+    nav button:disabled {
+      background: #c7c7cc;
+    }
+
+    #counter {
+      min-width: 56px;
+      text-align: center;
+      color: #6e6e73;
+    }
+  </style>
+</head>
+<body>
+  <main>
+
+    <section class="slide">
+      <p class="num">Слайд 1</p>
+      <h1>Сдача работы</h1>
+      <p>Сайт: <a href="https://urazovagulnar9-create.github.io/danial/">https://urazovagulnar9-create.github.io/danial/</a></p>
+      <p>Репозиторий: <a href="https://github.com/urazovagulnar9-create/danial">https://github.com/urazovagulnar9-create/danial</a></p>
+    </section>
+
+    <section class="slide">
+      <p class="num">Слайд 2</p>
+      <h2>Что я прошёл</h2>
+      <ul>
+        <li><b>Занятие 1.</b> Задание 1 и запись 1 остались пустыми; в git log только Initial commit с заготовкой репозитория.</li>
+        <li><b>Занятие 2.</b> Задание: построить график по уравнению; страница с графиком в index.html, по трём предикатам «да», принял.</li>
+        <li><b>Занятие 3.</b> Задание: решение квадратного уравнения; страница kvadrat.html, по трём предикатам «да», принял.</li>
+        <li><b>Занятие 4.</b> Генератор паролей parol.html и проверка check-parol.sh по трём предикатам; сломал id="generate", увидел КРАСНОЕ, починил, ЗЕЛЁНОЕ; принял.</li>
+        <li><b>Занятие 5.</b> Сначала три красные проверки для ползунка длины в check-parol.sh, потом сам ползунок в parol.html; ЗЕЛЁНОЕ, глазами 8 и 32 символа; принял.</li>
+        <li><b>Занятие 6.</b> Приёмка работы напарником не закончена: задание 6 (рандомайзер randomaizer.html) написано, запись 6 пустая.</li>
+        <li><b>Занятие 7.</b> Закрыл дыру в check-parol.sh: проверка 7.1 в jsdom нажимает «Сгенерировать», разделы «Задание 4» и «Задание 5»; принял.</li>
+        <li><b>Занятие 8.</b> Написал задание 8: дека сдачи sdacha.html с тремя предикатами.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <p class="num">Слайд 3</p>
+      <h2>Задание с предикатами (задание 7)</h2>
+      <p><b>Хочу:</b> чтобы проверка check-parol.sh не пропускала поломку, которую сейчас не замечает, и помнила задания 4 и 5.</p>
+      <p><b>Предикаты:</b></p>
+      <ol>
+        <li>Если сломать parol.html так, что кнопка «Сгенерировать» есть, но ничего не делает, check-parol.sh краснеет.</li>
+        <li>check-parol.sh разделён на разделы «Задание 4» и «Задание 5», а строки пронумерованы (4.1, 4.2, 4.3, 5.1, 5.2, 5.3).</li>
+        <li>Ни одна из шести прежних проверок не удалена и не ослаблена.</li>
+      </ol>
+      <p class="muted">Дата: 28.11.2026</p>
+    </section>
+
+    <section class="slide">
+      <p class="num">Слайд 4</p>
+      <h2>Возврат работы</h2>
+      <p>Честного возврата в моих записях нет. В записях 2, 3, 4, 5 и 7 решение одно: «принял». Записи 1, 6 и 8 пустые.</p>
+    </section>
+
+    <section class="slide" id="proverka">
+      <p class="num">Слайд 5</p>
+      <h2>Проверка на сломанной странице</h2>
+      <p>Сломал parol.html: в коде поменял 'click' на 'nothing'. Кнопка «Сгенерировать» осталась, но ничего не делает.</p>
+      <p>Вывод check-parol.sh (из zapis-7.md):</p>
+      <pre>7.1 НЕТ, id="password" пустой, <span class="red">КРАСНОЕ</span>, код 1</pre>
+      <p class="muted">До исправления проверки на этой же поломке было ЗЕЛЁНОЕ, код 0.</p>
+    </section>
+
+    <section class="slide" id="pyat">
+      <p class="num">Слайд 6</p>
+      <h2>Пять строк о том, как устроена работа</h2>
+      <ol>
+        <li>Отправляю занятие Claude и прошу пошаговую инструкцию.</li>
+        <li>Выполняю инструкцию шаг за шагом.</li>
+        <li>Проверяю результат сам: смотрю изменения командой git status и страницу в браузере.</li>
+        <li>Фиксирую результат коммитом и отправляю на GitHub.</li>
+        <li>Если что-то не получается, показываю Claude текст ошибки целиком, а не пересказываю своими словами.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <nav>
+    <button id="prev" type="button">Назад</button>
+    <span id="counter"></span>
+    <button id="next" type="button">Вперёд</button>
+  </nav>
+
+  <script>
+    // Показываем один слайд, кнопки листают вперёд и назад.
+    document.body.classList.add('js');
+
+    const slides = document.querySelectorAll('.slide');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const counter = document.getElementById('counter');
+    let current = 0;
+
+    function show(n) {
+      slides[current].classList.remove('active');
+      current = n;
+      slides[current].classList.add('active');
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      counter.textContent = (current + 1) + ' / ' + slides.length;
+      window.scrollTo(0, 0);
+    }
+
+    prev.addEventListener('click', function () {
+      if (current > 0) show(current - 1);
+    });
+    next.addEventListener('click', function () {
+      if (current < slides.length - 1) show(current + 1);
+    });
+
+    show(0);
+  </script>
+</body>
+</html>
