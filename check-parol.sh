@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Проверка parol.html по предикатам из zadanie-4.md (4.1-4.3),
-# zadanie-5.md (5.1-5.3) и zadanie-7.md (7.1).
+# zadanie-5.md (5.1-5.3) и zadanie-7.md (7.1),
+# и проверка деки сдачи sdacha.html по zadanie-8.md (8.1-8.3).
 #
 #     ./check-parol.sh
+#
+# Деку можно подменить копией, например сломанной:
+#     DECK=/tmp/sdacha-slom.html ./check-parol.sh
 #
 # Перед первым запуском один раз: npm install (ставит jsdom для проверки 7.1).
 #
@@ -25,12 +29,17 @@
 #   - не повторяется ли один id дважды;
 #   - тег, разорванный на несколько строк (<button\n id="generate">), проверки
 #     4.x и 5.x не найдут и скажут НЕТ, хотя кнопка есть.
+#   - проверки 8.x читают sdacha.html как текст: не видят, что ссылка ведёт
+#     туда и открывается, что КРАСНОЕ - это настоящий вывод check-parol.sh,
+#     и о чём пять строк в слайде id="pyat"; HTML-комментарии <!-- ... -->
+#     они тоже не отличают от настоящего кода.
 # Это смотрят глазами в браузере: нажать, увидеть пароль, нажать «Копировать»,
 # вставить куда-нибудь.
 
 set -uo pipefail
 
 PAGE=parol.html
+DECK="${DECK:-sdacha.html}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 FAIL=0
 
@@ -141,6 +150,66 @@ else
     ok "7.1 кнопка «Сгенерировать» работает: $WHY"
   else
     bad "7.1 кнопка «Сгенерировать» работает: $WHY"
+  fi
+fi
+
+echo "Задание 8"
+
+SITE_URL='https://urazovagulnar9-create\.github\.io/danial/'
+REPO_URL='https://github\.com/urazovagulnar9-create/danial'
+
+# Есть ли в деке ссылка <a href="$1"> (адрес - регулярное выражение).
+has_link() {
+  grep -qiE "<a[[:space:]][^>]*href=[\"']$1[\"']" "$DECK"
+}
+
+# Текст слайда с id="$1": от его открывающего тега до первого </section>.
+slide_text() {
+  awk -v id="$1" '
+    !on && tolower($0) ~ ("<[a-z][a-z0-9]*[[:space:]][^>]*id=[\"\x27]" id "[\"\x27]") { on = 1 }
+    on { print }
+    on && tolower($0) ~ /<\/section>/ { exit }
+  ' "$DECK"
+}
+
+if [ ! -f "$DECK" ]; then
+  bad "8.1 ссылки на сайт и репозиторий: файла $DECK нет"
+  bad "8.2 слайд id=\"proverka\" со словом КРАСНОЕ: файла $DECK нет"
+  bad "8.3 последний слайд id=\"pyat\" с пятью <li>: файла $DECK нет"
+else
+  # 8.1 Есть ссылка на сайт и ссылка на репозиторий
+  if has_link "$SITE_URL" && has_link "$REPO_URL"; then
+    ok "8.1 ссылки на сайт и репозиторий: обе найдены"
+  elif ! has_link "$SITE_URL" && ! has_link "$REPO_URL"; then
+    bad "8.1 ссылки на сайт и репозиторий: нет ни одной"
+  elif ! has_link "$SITE_URL"; then
+    bad "8.1 ссылки на сайт и репозиторий: нет <a href=\"https://urazovagulnar9-create.github.io/danial/\">"
+  else
+    bad "8.1 ссылки на сайт и репозиторий: нет <a href=\"https://github.com/urazovagulnar9-create/danial\">"
+  fi
+
+  # 8.2 Есть слайд id="proverka", и в нём слово КРАСНОЕ
+  PROVERKA=$(slide_text proverka)
+  if [ -z "$PROVERKA" ]; then
+    bad "8.2 слайд id=\"proverka\" со словом КРАСНОЕ: в $DECK нет тега с таким id"
+  elif echo "$PROVERKA" | grep -q "КРАСНОЕ"; then
+    ok "8.2 слайд id=\"proverka\" со словом КРАСНОЕ: слово найдено в слайде"
+  else
+    bad "8.2 слайд id=\"proverka\" со словом КРАСНОЕ: слайд есть, но слова КРАСНОЕ в нём нет"
+  fi
+
+  # 8.3 Последний слайд - id="pyat", в нём ровно пять тегов <li>
+  LAST_SLIDE=$(grep -iE "<section[[:space:]>]" "$DECK" | tail -n 1)
+  PYAT=$(slide_text pyat)
+  LI_COUNT=$(echo "$PYAT" | grep -oiE "<li[[:space:]>]" | wc -l)
+  if [ -z "$PYAT" ]; then
+    bad "8.3 последний слайд id=\"pyat\" с пятью <li>: в $DECK нет тега с таким id"
+  elif ! echo "$LAST_SLIDE" | grep -qiE "id=[\"']pyat[\"']"; then
+    bad "8.3 последний слайд id=\"pyat\" с пятью <li>: слайд id=\"pyat\" есть, но он не последний"
+  elif [ "$LI_COUNT" -ne 5 ]; then
+    bad "8.3 последний слайд id=\"pyat\" с пятью <li>: тегов <li> в нём $LI_COUNT, а не 5"
+  else
+    ok "8.3 последний слайд id=\"pyat\" с пятью <li>: слайд последний, тегов <li> ровно 5"
   fi
 fi
 
